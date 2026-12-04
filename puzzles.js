@@ -1773,4 +1773,55 @@ const WORDS = [
     prompt: 'AD- (to, toward) + PELL- (to drive, to call upon). Coin a name for something that doesn\'t have one yet.',
   },
 
+  {id: 34,
+    date: '2026-12-15',
+    segments: [{ text: 'RE', ri: 0}, { text: 'COL', ri: 1}, { text: 'LECT', ri: 2}],
+    roots: [
+      ROOTS['RE'],
+      ROOTS['COM'],
+      ROOTS['LECT'],
+    ],
+    prompt: 'RE- (again, back) + CO- (together) + LECT- (to gather). Coin a word for a memory that comes back in pieces.',
+  },
+
+  {id: 35,
+    date: '2026-12-16',
+    segments: [{ text: 'BIO', ri: 0}, { text: 'GRAPH', ri: 1}, { text: 'Y', ri: -1}],
+    roots: [
+      ROOTS['BIO'],
+      ROOTS['GRAPH'],
+    ],
+    prompt: 'BIO- (life) + GRAPH- (to write). Coin a word for the part of a life story that never makes it into the book.',
+  },
+
+  {id: 36,
+    date: '2026-12-17',
+    segments: [{ text: 'PRO', ri: 0}, { text: 'JECT', ri: 1}, { text: 'ILE', ri: -1}],
+    roots: [
+      ROOTS['PRO'],
+      ROOTS['JECT'],
+    ],
+    prompt: 'PRO- (forward) + JECT- (to throw). Coin a word for something you said that you wish you could throw back.',
+  },
+
+  {id: 37,
+    date: '2026-12-18',
+    segments: [{ text: 'BENE', ri: 0}, { text: 'VOL', ri: 1}, { text: 'ENT', ri: -1}],
+    roots: [
+      ROOTS['BENE'],
+      ROOTS['VOL'],
+    ],
+    prompt: 'BENE- (well) + VOL- (to wish). Coin a word for a kindness nobody noticed.',
+  },
+
+  {id: 38,
+    date: '2026-12-19',
+    segments: [{ text: 'CHRONO', ri: 0}, { text: 'LOGY', ri: 1}],
+    roots: [
+      ROOTS['CHRONO'],
+      ROOTS['LOGY'],
+    ],
+    prompt: 'CHRONO- (time) + -LOGY (word, account). Coin a word for the way time seems to move differently in memory.',
+  },
+
 ];
