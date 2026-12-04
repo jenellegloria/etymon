@@ -687,7 +687,7 @@ const WORDS = [
     roots: [
       ROOTS['PHILO'],
       { name: 'SOPHY-', meaning: 'wisdom', origin: 'Greek sophía (σοφία), from sophós (σοφός) meaning skilled, clever, wise', forms:['soph','sophy'],
-        formExclude: ['trophy','trophies','atrophy','atrophied','catastrophe','apostrophe','apostrophes','strophe','antistrophe','philosophy'],
+        formExclude: ['trophy','trophies','atrophy','atrophied','catastrophe','apostrophe','apostrophes','strophe','antistrophe'],
         words: [
           ['philosophy',1,'from Greek philos (loving) + sophia — literally love of wisdom'],
           ['philosopher',1,'one who loves wisdom'],
@@ -751,7 +751,7 @@ const WORDS = [
     segments: [{ text: 'SOL', ri: 0 }, { text: 'I', ri: -1 }, { text: 'LOQUY', ri: 1 }],
     roots: [
         {name:'SOL-', meaning:'alone', origin:'Latin solus (alone, only)', forms:['sol'],
-          formExclude:['solar','sol ','sols ','solstice','solvent','solve','soluble','solution','absolve','resolve','dissolve','console','consolation','consolidate','insole','parasoleil','parasol','sol ','solder','soldier','solemn','solid','solidify','solidarity','soliloquy','solipsism','solo ','soloist','solos','solomon','solon','soluble','solute','absolute','resolute','dissolute','insolvent','insoluble'],
+          formExclude:['solar','sol ','sols ','solstice','solvent','solve','soluble','solution','absolve','resolve','dissolve','console','consolation','consolidate','insole','parasoleil','parasol','sol ','solder','soldier','solemn','solid','solidify','solidarity','solo ','solos','solomon','solon','soluble','solute','absolute','resolute','dissolute','insolvent','insoluble'],
           words:[
             ['sole',1,'as in "the sole survivor" — from Latin solus, alone (the sole of a shoe and the fish are a different word, from Latin solea)'],
             ['solely',1],
@@ -797,7 +797,7 @@ const WORDS = [
           ],
           },
           {name:'LOQUY-', meaning:'to speak', origin:'Latin loqui (to speak), from Proto-Indo-European *tlokw- or *lokw-; related forms from loquor (I speak), locutus (spoken)', forms:['loqu','locut','loqui','locu','loquac'],
-                formExclude:['locust','locution','elocution','location','locate','local','locale','allocate','collocate','dislocate','locomot','locus','locule','locular','loculus','locomotive'],
+                formExclude:['locust','location','locate','local','locale','allocate','collocate','dislocate','locomot','locus','locule','locular','loculus','locomotive'],
                 words:[
                   ['eloquent',1,'from Latin eloquens — speaking out fluently; ex- (out) + loqui (to speak)'],
                   ['eloquence',1,'from Latin eloquentia — the quality of speaking out with power and grace'],
@@ -856,7 +856,7 @@ const WORDS = [
     segments: [{ text: 'EP', ri: 0 }, { text: 'HEMERA', ri: 1 }, { text: 'L', ri: -1 }],
     roots: [
       {name:'EP-', meaning:'upon, at, on, over, in addition', origin:'Greek epi- (ἐπί), "upon, at, close upon (in space or time), on the occasion of, in addition" — a highly productive Greek preposition/prefix appearing in countless borrowed and coined terms', forms:['epi'],
-        formExclude:['epic','epidem','epide','epik','epilep','epil','episo','epist','epitom','epitaph','epitet','epithet','epoch','epopee','epos','epoxy','epistl','episod','epistle','epistem','epitome','epithet','epizoo'],
+        formExclude:['epic','epidem','epide','epik','epilep','epil','episo','epist','epitom','epitet','epistl','episod','epistem','epizoo'],
         words:[
           ['epidemic',1,'from Greek epi- + demos (people) — literally "upon the people", a disease falling upon a population'],
           ['epilogue',1,'from Greek epi- + logos (word/speech) — words spoken "upon" or after the main work'],
@@ -985,7 +985,7 @@ const WORDS = [
         ],
         },
       {name:'HEMERA-', meaning:'day', origin:'Ancient Greek hēmera "day," from PIE *Hehmer- "day." Appears in compounds as hemera- or -hemera, and in Latinized form as -hemer-', forms:['hemera','hemer'],
- formExclude:['ephemeral','ephemer','scheme','theorem','theor','phenom','pheme','blaspheme','blasphemer'],
+ formExclude:['ephemer','scheme','theorem','theor','phenom','pheme','blaspheme','blasphemer'],
  words:[
    ['ephemera',2,'from Greek ephēmera (plural of ephēmeron) — things lasting only a day, from epi- "on/for" + hēmera "day"'],
    ['ephemeral',2,'from Greek ephēmeros "lasting only a day" — epi- "on" + hēmera "day," meaning fleeting or short-lived'],
@@ -1521,7 +1521,7 @@ const WORDS = [
     segments: [{ text: 'CHRYS', ri: 0 }, { text: 'ANTHEMUM', ri: 1 }],
     roots: [
       {name:'CHRYSO-', meaning:'gold', origin:'from Greek khrysos "gold," likely a Semitic loan-word (compare Hebrew harutz, Phoenician harutz "gold"); used in Greek and Latinized forms as a prefix meaning gold or gold-colored', forms:['chryso','chrys','chrys'],
- formExclude:['chrysalis'],
+ formExclude:[],
  words:[
    ['chrysanthemum',1,'from Greek khrysos "gold" + anthemon "flower" — literally the golden flower, originally referring to the yellow-flowered variety'],
    ['chrysalis',2,'from Greek khrysallis — the gold-colored pupa of a butterfly, named for the metallic golden sheen of some species\' cocoons'],
@@ -1822,6 +1822,65 @@ const WORDS = [
       ROOTS['LOGY'],
     ],
     prompt: 'CHRONO- (time) + -LOGY (word, account). Coin a word for the way time seems to move differently in memory.',
+  },
+
+  {id: 39,
+    date: '2026-12-20',
+    segments: [{ text: 'MANU', ri: 0}, { text: 'SCRIPT', ri: 1}],
+    roots: [
+      ROOTS['MANU'],
+      ROOTS['SCRIB'],
+    ],
+    prompt: 'MANU- (hand) + SCRIB- (to write). Coin a word for the feeling of finding an old note in handwriting you know.',
+  },
+
+  {id: 40,
+    date: '2026-12-21',
+    segments: [{ text: 'E', ri: 0}, { text: 'DUC', ri: 1}, { text: 'ATE', ri: -1}],
+    roots: [
+      ROOTS['EX'],
+      ROOTS['DUC'],
+    ],
+    prompt: 'EX- (out) + DUC- (to lead). Coin a word for the moment you realize someone led you somewhere you never would have gone alone.',
+  },
+
+  {id: 41,
+    date: '2026-12-22',
+    segments: [{ text: 'PAN', ri: 0}, { text: 'DEM', ri: 1}, { text: 'IC', ri: -1}],
+    roots: [
+      ROOTS['PAN'],
+      ROOTS['DEM'],
+    ],
+    prompt: 'PAN- (all) + DEM- (the people). Coin a word for something everyone goes through but nobody talks about.',
+  },
+
+  {id: 42,
+    date: '2026-12-23',
+    segments: [{ text: 'CON', ri: 0}, { text: 'VERS', ri: 1}, { text: 'ATION', ri: -1}],
+    roots: [
+      ROOTS['COM'],
+      ROOTS['VERT'],
+    ],
+    prompt: 'CO- (together) + VERS- (to turn). Coin a word for a conversation that turns somewhere neither person expected.',
+  },
+
+  {id: 43,
+    date: '2026-12-24',
+    segments: [{ text: 'MAGN', ri: 0}, { text: 'ANIM', ri: 1}, { text: 'OUS', ri: -1}],
+    roots: [
+      ROOTS['MAGN'],
+      ROOTS['ANIM'],
+    ],
+    prompt: 'MAGN- (great) + ANIM- (spirit, soul). Coin a word for someone who is generous in defeat.',
+  },
+
+  {id: 44,
+    date: '2026-12-25',
+    segments: [{ text: 'NAT', ri: 0}, { text: 'IVITY', ri: -1}],
+    roots: [
+      ROOTS['NAT'],
+    ],
+    prompt: 'NAT- (to be born). Coin a word for the feeling of returning to the place where you were born.',
   },
 
 ];

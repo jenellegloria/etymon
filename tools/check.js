@@ -83,6 +83,12 @@ function checkRoot(r, where) {
     if (!x.explanation) warn(where, `exclude "${x.word}" has no explanation`);
   });
 
+  // A formExclude entry that is itself a listed word blocks that word's other forms
+  // (plurals, -ing, -ity…), which then get rejected as "doesn't share a root"
+  (r.formExclude || []).forEach(fx => {
+    if (seen.has(fx.toLowerCase())) warn(where, `formExclude "${fx}" is also a listed word, so its other forms (${fx}s, ${fx}ing…) are rejected`);
+  });
+
   if (r.words.length < 15) warn(where, `only ${r.words.length} words — a thin list for players to explore`);
   if (tiers[3] + tiers[4] + tiers[5] === 0) warn(where, 'no tier 3–5 words, so there are no rare finds');
   console.log(`  ${r.name.padEnd(12)} ${String(r.words.length).padStart(3)} words  tiers 1–5: ${tiers.slice(1).join('/')}  forms: ${(r.forms || []).join(' ') || '(list only)'}`);
@@ -124,8 +130,16 @@ function formsAccept(root, word) {
 }
 
 async function datamuse(query) {
-  const res = await fetch(`https://api.datamuse.com/words?${query}`);
-  return res.json();
+  // Retry a few times — long runs make hundreds of requests and the odd one drops
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(`https://api.datamuse.com/words?${query}`);
+      return await res.json();
+    } catch (e) {
+      if (attempt >= 4) throw e;
+      await new Promise(r => setTimeout(r, 1000 * attempt));
+    }
+  }
 }
 
 async function onlineChecks(p) {
