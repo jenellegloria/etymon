@@ -15,8 +15,9 @@ const MIME = {
 };
 
 const server = http.createServer((req, res) => {
-  // Default to index.html
-  let filePath = path.join(ROOT, req.url === '/' ? 'index.html' : req.url);
+  // Ignore the query string (e.g. ?puzzle=12) when finding the file; default to index.html
+  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  let filePath = path.join(ROOT, pathname === '/' ? 'index.html' : pathname);
   const ext = path.extname(filePath) || '.html';
 
   fs.readFile(filePath, (err, data) => {

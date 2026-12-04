@@ -368,9 +368,10 @@
   <a href="index.html">Etymon</a> · A daily etymology game · <a href="index.html">Play today</a>
 </footer>
 
-<script src="roots.js"></script>
-<script src="puzzles.js"></script>
-<script src="submissions.js"></script>
+<script src="roots.js?v=3"></script>
+<script src="puzzles.js?v=3"></script>
+<script src="schedule.js?v=1"></script>
+<script src="submissions.js?v=3"></script>
 <script>
 // ─────────────────────────────────────────────────────────────────
 // COLORS (don't need to edit this)
@@ -382,13 +383,9 @@ const COLORS = [
   { cls: 'r4', hex: '#DB2777', pale: '#FCE7F3' },
 ];
 
-// Launch date — Day 1 = March 9, 2026
-const LAUNCH = new Date('2026-03-09T00:00:00');
-
-function getPuzzleDate(id) {
-  const d = new Date(LAUNCH);
-  d.setDate(d.getDate() + (id - 1));
-  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+// Puzzle dates come from schedule.js
+function getPuzzleDate(puzzle) {
+  return formatPuzzleDate(puzzle, { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 function renderWord(puzzle) {
@@ -402,23 +399,27 @@ function renderWord(puzzle) {
 function render() {
   const container = document.getElementById('archive');
 
-  // Sort submissions newest first
-  const sortedSubs = [...SUBMISSIONS].sort((a, b) => b.id - a.id);
+  // Every puzzle released before today, newest first. Today's puzzle stays off the
+  // archive until tomorrow; future puzzles never appear. submissions.js entries are optional
+  // extras (stats, coined words, notes) — a puzzle shows up here with or without one.
+  const todayStr = getESTDateStr();
+  const pastPuzzles = WORDS
+    .filter(p => puzzleDateStr(p) < todayStr)
+    .sort((a, b) => puzzleDateStr(b).localeCompare(puzzleDateStr(a)));
 
-  if (!sortedSubs.length) {
+  if (!pastPuzzles.length) {
     container.innerHTML = '<div class="empty-state"><p>No past puzzles yet. Check back tomorrow.</p></div>';
     return;
   }
 
-  sortedSubs.forEach((sub, idx) => {
-    const puzzle = WORDS.find(w => w.id === sub.id);
-    if (!puzzle) return;
+  pastPuzzles.forEach((puzzle, idx) => {
+    const sub = SUBMISSIONS.find(s => s.id === puzzle.id) || { id: puzzle.id };
 
     const el = document.createElement('div');
     el.className = 'puzzle-entry';
     el.style.animationDelay = `${idx * 0.06}s`;
 
-    const date = getPuzzleDate(sub.id);
+    const date = getPuzzleDate(puzzle);
 
     // Root pills HTML — color by root index
     const rootsHTML = puzzle.roots.map((r, i) => {

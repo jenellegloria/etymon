@@ -152,6 +152,9 @@
   <a href="index.html">Etymon</a> · <a href="archive.html">Archive</a> · Stats are private and stored only on your device
 </footer>
 
+<script src="roots.js?v=3"></script>
+<script src="puzzles.js?v=3"></script>
+<script src="schedule.js?v=1"></script>
 <script>
 const COLORS = [
   { hex: '#C026D3', pale: '#FAE8FF' },
@@ -168,22 +171,25 @@ function render() {
   const streakData = JSON.parse(localStorage.getItem('etymon_streak') || '{}');
   const currentStreak = streakData.streak || 0;
 
-  // Scan all localStorage keys for game saves (etymon_YYYY-MM-DD)
+  // Scan all localStorage keys for game saves (etymon_<puzzle id>)
   const games = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (!key.startsWith('etymon_') || key === 'etymon_streak') continue;
+    if (!/^etymon_\d+$/.test(key)) continue; // skips etymon_streak, etymon_seen_help_v2, etc.
     try {
       const data = JSON.parse(localStorage.getItem(key));
       if (!data || !data.done) continue; // only count completed games
-      const dateStr = key.replace('etymon_', '');
+      const id = data.id || +key.replace('etymon_', '');
+      const puzzle = WORDS.find(w => w.id === id);
+      if (!puzzle) continue;
+      const dateStr = puzzleDateStr(puzzle);
       const wordsFound = Object.values(data.foundByRoot || {}).reduce((s, arr) => s + arr.length, 0);
-      const score = Object.values(data.foundByRoot || {}).reduce((s, arr) => s + arr.reduce((ss, e) => ss + e.pts, 0), 0)
-                  + (data.selfDiscovered || []).length * 3;
+      // Same rule as the game: top 20 words per root, +3 per self-discovered root
+      const score = scoreFromSave(data.foundByRoot, data.selfDiscovered);
       const rootNames = Object.keys(data.foundByRoot || {});
       games.push({
         key,
-	id: data.id,
+        id,
         dateStr,
         date: new Date(dateStr + 'T12:00:00'),
         score,

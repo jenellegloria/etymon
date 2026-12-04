@@ -215,7 +215,7 @@
   </div>
 </header>
 
-<!-- PAUSE MODAL — shown between 2026-04-02 and 2026-04-17 EST -->
+<!-- PAUSE MODAL — shown on days with no scheduled puzzle -->
 <div id="pause-modal" style="display:none;position:fixed;inset:0;background:rgba(17,16,16,.6);z-index:500;align-items:center;justify-content:center;padding:1.5rem;">
   <div style="background:#FFFEF9;border-radius:14px;width:100%;max-width:440px;padding:2rem 2rem 1.8rem;position:relative;">
     <div style="font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-light);margin-bottom:.5rem;">Etymon</div>
@@ -226,7 +226,7 @@
     </div>
 
     <div style="font-size:.88rem;color:var(--ink-mid);line-height:1.7;margin-bottom:1.1rem;">
-      If you're here, thank you for playing. I'm sorry for no new puzzle today — I plan to resume <strong style="color:var(--ink);">April 17th</strong>.
+      If you're here, thank you for playing. <span id="pause-next"></span>
     </div>
 
     <div style="font-size:.84rem;color:var(--ink-mid);line-height:1.7;margin-bottom:1.4rem;">
@@ -380,9 +380,10 @@
   <div class="mt-hint" id="mt-hint"></div>
 </div>
 
-<script src="roots.js"></script>
-<script src="puzzles.js?v=2"></script>
-<script src="submissions.js?v=2"></script>
+<script src="roots.js?v=3"></script>
+<script src="puzzles.js?v=3"></script>
+<script src="schedule.js?v=1"></script>
+<script src="submissions.js?v=3"></script>
 <script>
 // ── COLORS ───────────────────────────────────────────────────────
 const C = [
@@ -409,27 +410,23 @@ const C = [
 // ─────────────────────────────────────────────────────────────────
 
 
-// ── DAILY (midnight EST/EDT rollover) ────────────────────────────
-const LAUNCH = '2026-03-09'; // Day 1 = Monday March 9
+// ── DAILY (midnight EST/EDT rollover) — see schedule.js ──────────
 const TRACKER_URL = 'https://script.google.com/macros/s/AKfycbzb5t3r8WZggFX6j7OnGvvfoBArZJlZRYyZ3fW2zbIQ8eD7Xus6E8COdfEDZGVHKiZv/exec';
 
-// Returns today's date string (YYYY-MM-DD) in the America/New_York timezone,
-// so the puzzle flips at midnight EST/EDT regardless of the player's location.
-function getESTDateStr() {
-  return new Date().toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
-}
-
 const estDateStr = getESTDateStr();
-// Parse dates as noon UTC to avoid timezone/DST off-by-one errors
-const dayIndex = Math.floor((new Date(estDateStr + 'T12:00:00Z') - new Date(LAUNCH + 'T12:00:00Z')) / 86400000);
-const dailyPuzzleIndex = ((dayIndex % WORDS.length) + WORDS.length) % WORDS.length;
-const dailyPuzzle = WORDS[dailyPuzzleIndex];
+const dailyPuzzle = puzzleForDate(estDateStr); // null on days with no scheduled puzzle
 
-// Archive mode: ?puzzle=N loads any puzzle without affecting streak/stats.
+// Archive mode: ?puzzle=N loads any already-released puzzle without affecting streak/stats.
 // Works for past puzzles and today's puzzle alike (today's just plays as a freebie, no streak/tracker).
+// Future puzzles can't be loaded this way, so scheduled puzzles aren't spoiled.
 const _archiveParam = new URLSearchParams(window.location.search).get('puzzle');
-const archiveMode = !!_archiveParam && WORDS.some(w => w.id === +_archiveParam);
-const today = archiveMode ? WORDS.find(w => w.id === +_archiveParam) : dailyPuzzle;
+const _archivePuzzle = _archiveParam
+  ? WORDS.find(w => w.id === +_archiveParam && isReleased(w, estDateStr)) || null
+  : null;
+// No puzzle today → show the break screen over the most recent puzzle, which plays as an archive game.
+const noPuzzleToday = !_archivePuzzle && !dailyPuzzle;
+const archiveMode = !!_archivePuzzle || noPuzzleToday;
+const today = _archivePuzzle || dailyPuzzle || latestReleased(estDateStr);
 const puzzleDay = today.id; // 1-based puzzle number shown to players
 const SK = `etymon_${today.id}`; // one save slot per puzzle ID
 
@@ -494,14 +491,15 @@ function updateStreak() {
   const data = JSON.parse(localStorage.getItem('etymon_streak') || '{}');
   const lastId = data.lastId || 0;
   const streak = data.streak || 0;
+  const lastPuzzle = WORDS.find(w => w.id === lastId);
 
   let newStreak;
-  if (lastId === today.id - 1) {
-    newStreak = streak + 1;       // played yesterday, extend streak
-  } else if (lastId === today.id) {
+  if (lastId === today.id) {
     return streak;                 // already counted today, return existing streak for display
+  } else if (lastPuzzle && puzzleDateStr(lastPuzzle) === addDays(puzzleDateStr(today), -1)) {
+    newStreak = streak + 1;       // played yesterday's puzzle, extend streak
   } else {
-    newStreak = 1;                 // gap in play, reset
+    newStreak = 1;                 // gap in play (or a break with no puzzles), reset
   }
 
   localStorage.setItem('etymon_streak', JSON.stringify({
@@ -514,11 +512,9 @@ function updateStreak() {
 
 // ── INIT ─────────────────────────────────────────────────────────
 function init() {
-  // Compute the date for this puzzle (works for both daily and archive mode)
-  const puzzleDateObj = new Date(LAUNCH + 'T12:00:00Z');
-  puzzleDateObj.setUTCDate(puzzleDateObj.getUTCDate() + (today.id - 1));
-  const puzzleDateStr = puzzleDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  document.getElementById('puzzle-label').textContent = `№${puzzleDay} · ${puzzleDateStr}`;
+  // Show this puzzle's own date (works for both daily and archive mode)
+  const shortDate = formatPuzzleDate(today, { month: 'short', day: 'numeric' });
+  document.getElementById('puzzle-label').textContent = `№${puzzleDay} · ${shortDate}`;
 
   // In archive mode, swap Archive link for a ← Archive back link
   if (archiveMode) {
@@ -1057,9 +1053,7 @@ function showResults() {
   const score = calcScore();
   const total = Object.values(foundByRoot).reduce((s,a)=>s+a.length,0);
   // Use the puzzle's actual date (not necessarily today) for the results display
-  const _resDateObj = new Date(LAUNCH + 'T12:00:00Z');
-  _resDateObj.setUTCDate(_resDateObj.getUTCDate() + (today.id - 1));
-  const date = _resDateObj.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const date = formatPuzzleDate(today, {month:'long',day:'numeric',year:'numeric'});
 
   document.getElementById('res-date').textContent = date;
   document.getElementById('res-word').textContent = wordText;
@@ -1073,19 +1067,18 @@ function showResults() {
   );
 }
 
-  // Score breakdown
+  // Score breakdown — mirrors calcScore(): only the top 20 words per root count
   const sbRows = document.getElementById('sb-rows');
-  let wordPts = 0;
-  today.roots.forEach((_,i) => { foundByRoot[i].forEach(e=>wordPts+=e.pts); });
   const bonusPts = selfDiscovered.size * 3;
 
   today.roots.forEach((r,i) => {
     const ws = foundByRoot[i];
     if(ws.length===0) return;
-    const rPts = ws.reduce((s,e)=>s+e.pts,0);
+    const rPts = [...ws].sort((a,b)=>b.pts-a.pts).slice(0,20).reduce((s,e)=>s+e.pts,0);
+    const capNote = ws.length > 20 ? ', top 20 count' : '';
     const row = document.createElement('div');
     row.className='sb-row';
-    row.innerHTML=`<span>${r.name} (${ws.length} word${ws.length!==1?'s':''})</span><span class="sb-pts">+${rPts}</span>`;
+    row.innerHTML=`<span>${r.name} (${ws.length} word${ws.length!==1?'s':''}${capNote})</span><span class="sb-pts">+${rPts}</span>`;
     sbRows.appendChild(row);
   });
 
@@ -1161,9 +1154,15 @@ function showResults() {
     document.getElementById('next-note').innerHTML =
       `<a href="archive.html" style="color:var(--ink-mid);text-decoration:none;font-size:.82rem;">← Back to Archive</a>`;
   } else {
-    const now=new Date(),tom=new Date(now);
-    tom.setDate(tom.getDate()+1);tom.setHours(0,0,0,0);
-    document.getElementById('next-note').textContent=`Next Etymon in ~${Math.ceil((tom-now)/3600000)} hours`;
+    // Puzzles flip at midnight New York time, not the player's local midnight
+    const next = nextPuzzleAfter(estDateStr);
+    let msg = 'More puzzles coming soon.';
+    if (next && puzzleDateStr(next) === addDays(estDateStr, 1)) {
+      msg = `Next Etymon in ~${Math.ceil(msUntilNYMidnight()/3600000)} hours`;
+    } else if (next) {
+      msg = `Next Etymon on ${formatPuzzleDate(next, {weekday:'long', month:'long', day:'numeric'})}`;
+    }
+    document.getElementById('next-note').textContent = msg;
   }
 }
 
@@ -1290,14 +1289,13 @@ if (!localStorage.getItem('etymon_seen_help_v2')) {
 }
 
 // ── PAUSE MODAL ───────────────────────────────────────────────────
-// Show between 2026-04-02 and 2026-04-17 (EST), then disappears automatically
+// Shown automatically on any day with no scheduled puzzle (see schedule.js)
 (function() {
-  const estStr = getESTDateStr();
-  const now = new Date(estStr + 'T12:00:00Z');
-  const pauseStart = new Date('2026-04-02T12:00:00Z');
-  const pauseEnd   = new Date('2026-04-17T12:00:00Z');
-
-  if (now >= pauseStart && now < pauseEnd && !archiveMode) {
+  if (noPuzzleToday) {
+    const next = nextPuzzleAfter(estDateStr);
+    document.getElementById('pause-next').innerHTML = next
+      ? `I'm sorry for no new puzzle today — the next one arrives <strong style="color:var(--ink);">${formatPuzzleDate(next, {weekday:'long', month:'long', day:'numeric'})}</strong>.`
+      : `I'm sorry for no new puzzle today — new ones are on the way.`;
     const modal = document.getElementById('pause-modal');
     modal.style.display = 'flex';
 
